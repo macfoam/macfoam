@@ -2,7 +2,7 @@
 
 Builds [OpenFOAM 14](https://openfoam.org) from the OpenFOAM Foundation natively on macOS, without Docker or a virtual machine.
 
-> **Status: experimental.** Tested on one Apple silicon Mac and not yet compared with a Linux build. Do that before relying on the results.
+> **Status: experimental.** Tested on one Apple silicon Mac. One case has been [compared with Linux](#comparison-with-linux) and agrees. Check your own type of case before relying on the results.
 
 Tested on macOS 27.2:
 
@@ -38,6 +38,34 @@ source /Volumes/macfoam/macfoam/env.sh
 ```
 
 View results with the [ParaView app](https://www.paraview.org/download/).
+
+## Comparison with Linux
+
+`motorBikeSteady`, 500 iterations on 6 cores, against the official openfoam.org Ubuntu packages (`14-a4867fc914c1`). The case files are identical, and none of the 18 upstream commits between the two versions affects this case.
+
+**Same mesh.** Volume-weighted RMS difference from the macOS result, relative to the RMS of the field:
+
+| Field | Linux (ARM) | macOS again, mesh split differently between cores |
+|---|---|---|
+| `U` | 0.07% | 0.12% |
+| `p` | 1.0% | 1.7% |
+| `k` | 2.9% | 4.5% |
+| `omega` | 3.7% | 3.6% |
+| `nut` | 0.09% | 0.10% |
+
+Changing to Linux moves the result about as much as, or less than, changing the parallel decomposition on the same Mac.
+
+**Each platform's own mesh.** Force coefficients averaged over the last 100 iterations:
+
+| Meshed on | Cells | Cd | Cl |
+|---|---|---|---|
+| macOS (Apple silicon) | 354,514 | 0.4011 | 0.0763 |
+| Linux (ARM) | 354,641 | 0.4030 | 0.0726 |
+| Linux (Intel, emulated; solved on Linux ARM) | 354,375 | 0.4022 | 0.0656 |
+
+`snappyHexMesh` does not give identical meshes on different platforms, including between the two Linux packages. Lift is sensitive to this: the two Linux meshes differ by more than macOS and Linux ARM do.
+
+`surfaceFeatures` finds the same feature edges, but labels 960 of 20,867 differently (convex or concave). All 960 lie between identical back-to-back triangles, where the label depends on rounding.
 
 ## Limitations
 

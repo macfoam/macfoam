@@ -3,7 +3,7 @@ name: Build
 # A version tag builds, tests and publishes a release. A manual run stops before publishing.
 on:
   push:
-    tags: ['v*']
+    tags: ['v14.*']
   workflow_dispatch:
 
 permissions:

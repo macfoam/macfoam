@@ -13,9 +13,11 @@ mkdir -p "$out"
 
 app="$out/OpenFOAM-14.app"
 resources="$app/Contents/Resources"
-osacompile -o "$app" packaging/launch.applescript
-plutil -replace CFBundleIdentifier -string io.github.macfoam.openfoam14 "$app/Contents/Info.plist"
+mkdir -p "$app/Contents/MacOS" "$resources"
+clang -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$app/Contents/MacOS/OpenFOAM-14" packaging/launch.c
+cp packaging/Info.plist "$app/Contents/"
 plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$version" "$app/Contents/Info.plist"
 cp packaging/openfoam packaging/bashrc packaging/volume LICENSE "$resources/"
 
 # Everything needed to run OpenFOAM and compile against it, without object files and Git data

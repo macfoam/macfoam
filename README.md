@@ -50,7 +50,9 @@ source env.sh
 
 The build uses all CPU cores. To keep the Mac responsive, limit it: `WM_NCOMPPROCS=4 ./build.sh`. After a restart, attach the disk again before `source env.sh`.
 
-`./package.sh <version> <output folder>` packs the build into the app. Pushing a tag such as `v0.1.0` makes GitHub build, test and publish it.
+`./package.sh <version> <output folder>` packs the build into the app. Pushing a tag such as `v14.0.0` makes GitHub build, test and publish it.
+
+Version numbers start with the OpenFOAM version: `14.0.0` is the first release of OpenFOAM 14 under this scheme, `14.0.1` the next. Only the first number comes from OpenFOAM. The first package, `0.1.0`, predates this scheme.
 
 ## Comparison with Linux
 

@@ -41,29 +41,29 @@ View results with the [ParaView app](https://www.paraview.org/download/).
 
 ## Comparison with Linux
 
-`motorBikeSteady`, 500 iterations on 6 cores, against the official openfoam.org Ubuntu packages (`14-a4867fc914c1`). The case files are identical, and none of the 18 upstream commits between the two versions affects this case.
+`motorBikeSteady`, 500 iterations on 6 cores, against the unmodified openfoam.org Ubuntu packages (`14-a4867fc914c1`). The case files are identical, and none of the 18 upstream commits between the two versions affects this case.
 
 **Same mesh.** Volume-weighted RMS difference from the macOS result, relative to the RMS of the field:
 
 | Field | Linux (ARM) | macOS again, mesh split differently between cores |
 |---|---|---|
-| `U` | 0.07% | 0.12% |
-| `p` | 1.0% | 1.7% |
-| `k` | 2.9% | 4.5% |
-| `omega` | 3.7% | 3.6% |
-| `nut` | 0.09% | 0.10% |
+| `U` | 0.13% | 0.12% |
+| `p` | 1.5% | 1.7% |
+| `k` | 4.2% | 4.5% |
+| `omega` | 3.4% | 3.6% |
+| `nut` | 0.07% | 0.10% |
 
-Changing to Linux moves the result about as much as, or less than, changing the parallel decomposition on the same Mac.
+Changing to Linux moves the result about as much as changing the parallel decomposition on the same Mac.
 
 **Each platform's own mesh.** Force coefficients averaged over the last 100 iterations:
 
 | Meshed on | Cells | Cd | Cl |
 |---|---|---|---|
 | macOS (Apple silicon) | 354,514 | 0.4011 | 0.0763 |
-| Linux (ARM) | 354,641 | 0.4030 | 0.0726 |
-| Linux (Intel, emulated; solved on Linux ARM) | 354,375 | 0.4022 | 0.0656 |
+| Linux (ARM) | 354,641 | 0.4047 | 0.0735 |
+| Linux (Intel, emulated; solved on Linux ARM) | 354,375 | 0.4010 | 0.0706 |
 
-`snappyHexMesh` does not give identical meshes on different platforms, including between the two Linux packages. Lift is sensitive to this: the two Linux meshes differ by more than macOS and Linux ARM do.
+`snappyHexMesh` does not give identical meshes on different platforms, including between the two Linux packages. Lift is sensitive to this: the two Linux meshes differ by about as much as macOS and Linux ARM do.
 
 `surfaceFeatures` finds the same feature edges, but labels 960 of 20,867 differently (convex or concave). All 960 lie between identical back-to-back triangles, where the label depends on rounding.
 

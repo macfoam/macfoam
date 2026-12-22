@@ -15,6 +15,8 @@ touch .casetest && [ ! -e .CASETEST ]; caseSensitive=$?; rm -f .casetest
     || git submodule update --init --depth 1 || die "could not fetch the sources"
 
 source ./env.sh
+# Oldest macOS the build runs on
+export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-15.0}
 export WM_NCOMPPROCS=${WM_NCOMPPROCS:-$(sysctl -n hw.ncpu)}
 
 (cd ThirdParty-14 && ./Allwmake) > log.thirdparty 2>&1 \

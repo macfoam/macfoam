@@ -1,0 +1,78 @@
+name: Build
+
+# A version tag builds, tests and publishes a release. A manual run stops before publishing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 350
+    steps:
+      - run: brew install open-mpi
+      - name: Fetch the source into a case-sensitive volume
+        run: |
+          hdiutil create -size 20g -type SPARSEBUNDLE -fs 'Case-sensitive APFS' -volname OpenFOAM-14 "$RUNNER_TEMP/build.sparsebundle"
+          hdiutil attach -nobrowse "$RUNNER_TEMP/build.sparsebundle"
+          cd /Volumes/OpenFOAM-14
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git submodule update --init --depth 1
+      - name: Build
+        run: /Volumes/OpenFOAM-14/build.sh
+      - name: Show build log
+        if: failure()
+        run: tail -n 100 /Volumes/OpenFOAM-14/log.*
+      - run: /Volumes/OpenFOAM-14/test.sh
+      - name: Package
+        run: /Volumes/OpenFOAM-14/package.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: ${{ runner.temp }}/out/openfoam14-app.zip
+          if-no-files-found: error
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: brew install open-mpi
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+      - name: Test the packaged app
+        run: |
+          ditto -x -k openfoam14-app.zip .
+          OpenFOAM-14.app/Contents/Resources/openfoam which foamRun
+          OpenFOAM-14.app/Contents/Resources/openfoam /Volumes/OpenFOAM-14/test.sh
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum openfoam14-app.zip | tee sha256.txt
+          # A release made by hand keeps its own file, since the Homebrew cask pins its checksum
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then exit 0; fi
+          gh release create "$GITHUB_REF_NAME" openfoam14-app.zip --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "OpenFOAM 14 for macOS $GITHUB_REF_NAME" --notes "SHA-256: $(cut -d' ' -f1 sha256.txt)"

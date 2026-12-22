@@ -12,7 +12,8 @@ cp -R "$FOAM_TUTORIALS/incompressibleFluid/cavity" "$work/serial" && cd "$work/s
 blockMesh > "$work/log.blockMesh" 2>&1 || fail blockMesh
 cp -R . "$work/parallel"; cp -R . "$work/trap"
 
-foamRun > "$work/log.serial" 2>&1 || fail "serial run"
+# Through a system shell, which clears DYLD_LIBRARY_PATH as in user scripts
+/bin/sh -c foamRun > "$work/log.serial" 2>&1 || fail "serial run"
 echo "PASS: serial run"
 
 cd "$work/parallel" || exit 1
@@ -21,7 +22,7 @@ FoamFile { format ascii; class dictionary; object decomposeParDict; }
 numberOfSubdomains 4;
 method scotch;
 D
-decomposePar > "$work/log.decompose" 2>&1 || fail "Scotch decomposition"
+/bin/sh -c decomposePar > "$work/log.decompose" 2>&1 || fail "Scotch decomposition"
 mpirun --oversubscribe -np 4 foamRun -parallel > "$work/log.parallel" 2>&1 || fail "parallel run"
 reconstructPar -latestTime > "$work/log.reconstruct" 2>&1 || fail reconstructPar
 # Solver tolerances allow small differences between serial and parallel

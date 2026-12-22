@@ -12,32 +12,45 @@ Tested on macOS 27.2:
 
 ## Install
 
-You need Apple's command line tools (`xcode-select --install`), [Homebrew](https://brew.sh) and about 5 GB of free space.
-
-OpenFOAM needs a case-sensitive disk, which Macs don't have by default. This creates one as a single file in your home folder:
+You need an Apple silicon Mac with macOS 15 Sequoia or later, and [Homebrew](https://brew.sh):
 
 ```sh
-brew install open-mpi
-hdiutil create -size 30g -type SPARSEBUNDLE -fs 'Case-sensitive APFS' -volname macfoam ~/macfoam.sparsebundle
-hdiutil attach ~/macfoam.sparsebundle
-git clone --recurse-submodules --shallow-submodules https://github.com/macfoam/macfoam /Volumes/macfoam/macfoam
-cd /Volumes/macfoam/macfoam
-./build.sh
-./test.sh
+brew install macfoam/openfoam/openfoam@14
 ```
 
-The build uses all CPU cores. To keep the Mac responsive, limit it: `WM_NCOMPPROCS=4 ./build.sh`.
+This also installs Open MPI. To remove it: `brew uninstall openfoam@14`.
 
 ## Use
 
-After a restart, attach the disk again. Then load OpenFOAM in each new terminal:
+Open the **OpenFOAM-14** app, or type `openfoam14` in a terminal, to start a session. To run a single command, put it after the name: `openfoam14 blockMesh`.
+
+- OpenFOAM lives on a read-only disk image that is mounted while you use it, because it needs a case-sensitive disk. You can eject it from the Finder afterwards.
+- Keep your cases anywhere you like.
+- Your own solvers and libraries go to `$FOAM_USER_APPBIN` and `$FOAM_USER_LIBBIN`. Compiling them needs Apple's command line tools (`xcode-select --install`).
+- View results with the [ParaView app](https://www.paraview.org/download/).
+
+Apple has not checked (notarised) the app, so the Homebrew package removes the download warning for it.
+
+## Build from source
+
+You need Apple's command line tools, Homebrew and about 5 GB of free space. The build goes on its own case-sensitive disk, stored as a single file in your home folder:
 
 ```sh
-hdiutil attach ~/macfoam.sparsebundle
-source /Volumes/macfoam/macfoam/env.sh
+brew install open-mpi
+hdiutil create -size 20g -type SPARSEBUNDLE -fs 'Case-sensitive APFS' -volname OpenFOAM-14 ~/OpenFOAM-14-build.sparsebundle
+hdiutil attach ~/OpenFOAM-14-build.sparsebundle
+cd /Volumes/OpenFOAM-14
+git init -b main
+git remote add origin https://github.com/macfoam/macfoam
+git pull origin main
+./build.sh
+./test.sh
+source env.sh
 ```
 
-View results with the [ParaView app](https://www.paraview.org/download/).
+The build uses all CPU cores. To keep the Mac responsive, limit it: `WM_NCOMPPROCS=4 ./build.sh`. After a restart, attach the disk again before `source env.sh`.
+
+`./package.sh <version> <output folder>` packs the build into the app. Pushing a tag such as `v0.1.0` makes GitHub build, test and publish it.
 
 ## Comparison with Linux
 
@@ -47,23 +60,23 @@ View results with the [ParaView app](https://www.paraview.org/download/).
 
 | Field | Linux (ARM) | macOS again, mesh split differently between cores |
 |---|---|---|
-| `U` | 0.13% | 0.12% |
-| `p` | 1.5% | 1.7% |
-| `k` | 4.2% | 4.5% |
-| `omega` | 3.4% | 3.6% |
-| `nut` | 0.07% | 0.10% |
+| `U` | 0.12% | 0.07% |
+| `p` | 1.3% | 1.1% |
+| `k` | 3.9% | 2.1% |
+| `omega` | 2.9% | 3.1% |
+| `nut` | 0.07% | 0.05% |
 
-Changing to Linux moves the result about as much as changing the parallel decomposition on the same Mac.
+Changing to Linux moves the result by less than twice as much as changing the parallel decomposition on the same Mac. Average drag on this mesh is 0.4009 on macOS and 0.4007 on Linux.
 
 **Each platform's own mesh.** Force coefficients averaged over the last 100 iterations:
 
 | Meshed on | Cells | Cd | Cl |
 |---|---|---|---|
-| macOS (Apple silicon) | 354,514 | 0.4011 | 0.0763 |
+| macOS (Apple silicon) | 354,813 | 0.4006 | 0.0748 |
 | Linux (ARM) | 354,641 | 0.4047 | 0.0735 |
 | Linux (Intel, emulated; solved on Linux ARM) | 354,375 | 0.4010 | 0.0706 |
 
-`snappyHexMesh` does not give identical meshes on different platforms, including between the two Linux packages. Lift is sensitive to this: the two Linux meshes differ by about as much as macOS and Linux ARM do.
+`snappyHexMesh` does not give identical meshes on different platforms, including between the two Linux packages. Lift is sensitive to this: the two Linux meshes differ by more than macOS and Linux ARM do.
 
 `surfaceFeatures` finds the same feature edges, but labels 960 of 20,867 differently (convex or concave). All 960 lie between identical back-to-back triangles, where the label depends on rounding.
 
@@ -97,6 +110,8 @@ Rebuild, run `./test.sh`, push the branch with `--force-with-lease`, then commit
 ## Credits
 
 The macOS port is by Sebastian Rath ([rathse/openfoam-macos](https://github.com/rathse/openfoam-macos)) and builds on Alexey Matveichev's [openfoam-os-x](https://github.com/mrklein/openfoam-os-x).
+
+The app and Homebrew package follow the design of [OpenFOAM.app](https://github.com/gerlero/openfoam-app) by Gabriel Gerlero, which provides the separate openfoam.com versions.
 
 This project is not affiliated with or endorsed by OpenCFD Ltd or the OpenFOAM Foundation. OPENFOAM® is a registered trade mark of OpenCFD Ltd.
 

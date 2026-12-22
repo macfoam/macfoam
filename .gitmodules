@@ -1,0 +1,12 @@
+[submodule "OpenFOAM-14"]
+	path = OpenFOAM-14
+	url = https://github.com/macfoam/OpenFOAM-14
+	branch = macos
+	ignore = dirty
+	shallow = true
+[submodule "ThirdParty-14"]
+	path = ThirdParty-14
+	url = https://github.com/macfoam/ThirdParty-14
+	branch = macos
+	ignore = dirty
+	shallow = true

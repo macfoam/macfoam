@@ -1,0 +1,6 @@
+log.*
+.metadata_never_index
+.fseventsd/
+.Trashes/
+.Spotlight-V100/
+.DS_Store

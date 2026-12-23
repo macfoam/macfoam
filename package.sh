@@ -18,7 +18,7 @@ clang -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$app/Contents/MacOS/OpenFO
 cp packaging/Info.plist "$app/Contents/"
 plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
 plutil -replace CFBundleVersion -string "$version" "$app/Contents/Info.plist"
-cp packaging/openfoam packaging/bashrc packaging/volume LICENSE "$resources/"
+cp packaging/icon.icns packaging/openfoam packaging/bashrc packaging/volume LICENSE "$resources/"
 
 # Everything needed to run OpenFOAM and compile against it, without object files and Git data
 stage=$(mktemp -d "$PWD/.stage.XXXXXX")

@@ -1,3 +1,5 @@
+<img src="images/logo.svg" width="120" alt="">
+
 # macfoam
 
 Builds [OpenFOAM 14](https://openfoam.org) from the OpenFOAM Foundation natively on macOS, without Docker or a virtual machine.

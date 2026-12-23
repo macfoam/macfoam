@@ -5,6 +5,8 @@
 
 **[OpenFOAM 14](https://openfoam.org) from the OpenFOAM Foundation as a native Mac app.** No Docker, no virtual machine.
 
+[Website](https://macfoam.github.io)
+
 [![Build](https://github.com/macfoam/macfoam/actions/workflows/build.yml/badge.svg)](https://github.com/macfoam/macfoam/actions/workflows/build.yml)
 [![Homebrew install test](https://img.shields.io/github/actions/workflow/status/macfoam/homebrew-openfoam/test.yml?branch=main&label=homebrew%20install)](https://github.com/macfoam/homebrew-openfoam/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/macfoam/macfoam?include_prereleases&label=release)](https://github.com/macfoam/macfoam/releases)

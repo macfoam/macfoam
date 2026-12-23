@@ -67,5 +67,6 @@ The example is 15. Versions install side by side, so 14 keeps working.
     Replace 14 with 15 in the README, but not in the comparison with Linux: repeat that one.
 5. **Build and test:** `./build.sh && ./test.sh`, then release `v0.15.0`.
 6. **Homebrew:** `sed 's/14/15/g' Casks/openfoam@14.rb > Casks/openfoam@15.rb`, then set `version` and `sha256`. The tap's test covers every cask in the folder.
+7. **Website:** set `openfoam: 15` in `_config.yml` of [macfoam.github.io](https://github.com/macfoam/macfoam.github.io), and update the comparison there once it has been repeated.
 
 On 22 December 2026, our changes merged into OpenFOAM's development version without conflicts. That does not show that it compiles.

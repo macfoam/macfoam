@@ -1,2 +1,26 @@
+# Start file of an interactive session, on top of the user's own
 [ -f ~/.bashrc ] && source ~/.bashrc
 source "$MACFOAM_VOLUME/env.sh"
+
+_macfoam_banner() {
+    local resources v version cases=$FOAM_RUN bold=$'\033[1m' dim=$'\033[2m' off=$'\033[0m'
+    [ "$TERM" != dumb ] || bold='' dim='' off=''
+    resources=$(dirname "${BASH_SOURCE[0]}")
+    v=$(cat "$resources/openfoam-version")
+    version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw "$resources/../Info.plist")
+    case "$cases" in "$HOME"/*) cases="~${cases#"$HOME"}" ;; esac
+    cat <<EOF
+
+  ${bold}macfoam$off $version $dim(experimental)$off
+  ${dim}https://github.com/macfoam/macfoam$off
+
+  ${dim}OpenFOAM$off  $v (openfoam.org)
+  ${dim}Volume$off    $MACFOAM_VOLUME
+  ${dim}Cases$off     $cases
+
+EOF
+    # Show which windows have OpenFOAM loaded, keeping the user's own prompt
+    PS1="openfoam$v $PS1"
+}
+_macfoam_banner
+unset -f _macfoam_banner

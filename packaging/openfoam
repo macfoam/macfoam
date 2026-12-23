@@ -9,7 +9,6 @@ volume=/Volumes/OpenFOAM-$v
 exec {fd}<"$volume"
 
 if [ $# -eq 0 ]; then
-    echo "OpenFOAM $v for macOS (experimental) - https://github.com/macfoam/macfoam"
     BASH_SILENCE_DEPRECATION_WARNING=1 MACFOAM_VOLUME=$volume exec bash --rcfile "$resources/bashrc"
 fi
 # OpenFOAM's settings are written for bash

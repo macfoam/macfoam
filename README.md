@@ -20,7 +20,12 @@ You need an Apple silicon Mac with macOS 15 Sequoia or later, and [Homebrew](htt
 brew install macfoam/openfoam/openfoam@14
 ```
 
-This also installs Open MPI. To remove it: `brew uninstall openfoam@14`.
+This also installs Open MPI.
+
+- Update: `brew update && brew upgrade --cask openfoam@14`
+- Remove: `brew uninstall --cask openfoam@14`
+
+Homebrew may print warnings during the install. [What they mean](https://github.com/macfoam/homebrew-openfoam#homebrew-messages).
 
 ## Use
 

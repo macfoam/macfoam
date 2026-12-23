@@ -1,2 +1,2 @@
 [ -f ~/.bashrc ] && source ~/.bashrc
-source /Volumes/OpenFOAM-14/env.sh
+source "$MACFOAM_VOLUME/env.sh"

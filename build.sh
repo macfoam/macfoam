@@ -11,7 +11,8 @@ command -v mpicc >/dev/null || die "Open MPI not found, run: brew install open-m
 touch .casetest && [ ! -e .CASETEST ]; caseSensitive=$?; rm -f .casetest
 [ $caseSensitive = 0 ] || die "this folder is not on a case-sensitive volume, see README.md"
 
-[ -f OpenFOAM-14/etc/bashrc ] && [ -f ThirdParty-14/Allwmake ] \
+v=$(cat openfoam-version)
+[ -f OpenFOAM-$v/etc/bashrc ] && [ -f ThirdParty-$v/Allwmake ] \
     || git submodule update --init --depth 1 || die "could not fetch the sources"
 
 source ./env.sh
@@ -19,8 +20,8 @@ source ./env.sh
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-15.0}
 export WM_NCOMPPROCS=${WM_NCOMPPROCS:-$(sysctl -n hw.ncpu)}
 
-(cd ThirdParty-14 && ./Allwmake) > log.thirdparty 2>&1 \
+(cd ThirdParty-$v && ./Allwmake) > log.thirdparty 2>&1 \
     || die "Scotch build failed, see log.thirdparty"
-(cd OpenFOAM-14 && ./Allwmake) > log.openfoam 2>&1 \
+(cd OpenFOAM-$v && ./Allwmake) > log.openfoam 2>&1 \
     || die "OpenFOAM build failed, see log.openfoam"
 echo "Build finished. Check it with ./test.sh"

@@ -1,15 +1,16 @@
 #!/bin/zsh -e
-# Start an OpenFOAM 14 session, or run one command:  openfoam14 [command ...]
+# Start an OpenFOAM session, or run one command:  openfoam<version> [command ...]
 resources="${0:A:h}"
 "$resources/volume" mount
-volume=/Volumes/OpenFOAM-14
+v=$(<"$resources/openfoam-version")
+volume=/Volumes/OpenFOAM-$v
 
 # Keep the volume in use while this session runs, so it cannot be ejected
 exec {fd}<"$volume"
 
 if [ $# -eq 0 ]; then
-    echo "OpenFOAM 14 for macOS (experimental) - https://github.com/macfoam/macfoam"
-    BASH_SILENCE_DEPRECATION_WARNING=1 exec bash --rcfile "$resources/bashrc"
+    echo "OpenFOAM $v for macOS (experimental) - https://github.com/macfoam/macfoam"
+    BASH_SILENCE_DEPRECATION_WARNING=1 MACFOAM_VOLUME=$volume exec bash --rcfile "$resources/bashrc"
 fi
 # OpenFOAM's settings are written for bash
 exec bash -c 'source "$0/env.sh"; exec "$@"' "$volume" "$@"

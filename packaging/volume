@@ -1,12 +1,13 @@
 #!/bin/zsh -e
 # Mount or eject the read-only disk image that holds OpenFOAM:  volume mount|eject
 resources="${0:A:h}"
-volume=/Volumes/OpenFOAM-14
+name=OpenFOAM-$(<"$resources/openfoam-version")
+volume=/Volumes/$name
 ours() { cmp -s "$volume/.vol_id" "$resources/vol_id"; }
 
 case "$1" in
     mount)
-        [ -d "$volume" ] || diskutil quiet image attach "$resources/OpenFOAM-14.dmg"
+        [ -d "$volume" ] || diskutil quiet image attach "$resources/$name.dmg"
         ours || { echo "Error: another volume is mounted at $volume. Eject it and try again." >&2; exit 1; }
         ;;
     eject)

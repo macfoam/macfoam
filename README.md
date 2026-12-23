@@ -2,6 +2,12 @@
 
 # macfoam
 
+[![Build](https://github.com/macfoam/macfoam/actions/workflows/build.yml/badge.svg)](https://github.com/macfoam/macfoam/actions/workflows/build.yml)
+[![Homebrew install test](https://img.shields.io/github/actions/workflow/status/macfoam/homebrew-openfoam/test.yml?branch=main&label=homebrew%20install)](https://github.com/macfoam/homebrew-openfoam/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/macfoam/macfoam?include_prereleases&label=release)](https://github.com/macfoam/macfoam/releases)
+[![Downloads](https://img.shields.io/github/downloads/macfoam/macfoam/total)](https://github.com/macfoam/macfoam/releases)
+[![Homebrew cask](https://img.shields.io/badge/homebrew%20cask-macfoam%2Fopenfoam%2Fopenfoam%4014-informational)](https://github.com/macfoam/homebrew-openfoam)
+
 Builds [OpenFOAM 14](https://openfoam.org) from the OpenFOAM Foundation natively on macOS, without Docker or a virtual machine.
 
 > **Status: experimental.** Tested on one Apple silicon Mac. One case has been [compared with Linux](#comparison-with-linux) and agrees. Check your own type of case before relying on the results.
